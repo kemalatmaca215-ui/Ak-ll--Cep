@@ -76,12 +76,45 @@ for(let id in words)document.getElementById(id).textContent=words[id];
 document.getElementById("question").placeholder=en?"What would you like to learn?":"Ne öğrenmek istiyorsun?";
 document.getElementById("topic").placeholder=en?"For example: Love of nature":"Örneğin: Doğa sevgisi";
 }
-function answer(){
+
+async function answers(){
 let q=document.getElementById("question").value.trim();
 if(!q){alert(lang==="tr"?"Önce bir soru yaz.":"Please write a question first.");return;}
-document.getElementById("answer").textContent=lang==="tr"?"Demo sürüm: Sorun alındı! Gerçek yapay zekâ bağlantısını sonraki aşamada ekleyeceğiz.":"Demo version: Your question was received! Real AI will be added later.";
+let output=document.getElementById("answer");
+output.textContent=lang==="tr"?"Yanıt hazırlanıyor...":"Preparing answer...";
+try{
+let response=await fetch("https://akilli-cep-api.kemalatmaca215.workers.dev",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt:q})
+});
+let data=await response.json();
+if(!response.ok) throw new Error(data.error||"Bağlantı hatası");
+output.textContent=data.answer||data.text||"Yanıt alınamadı.";
+}catch(error){
+output.textContent=lang==="tr"?"Bağlantı hatası: "+error.message:"Connection error: "+error.message;
 }
-function createText(){
+}
+
+async function createText(){
+let t=document.getElementById("topic").value.trim();
+if(!t){alert(lang==="tr"?"Önce bir konu yaz.":"Please enter a topic first.");return;}
+let output=document.getElementById("created");
+output.textContent=lang==="tr"?"Metin hazırlanıyor...":"Preparing text...";
+try{
+let response=await fetch("https://akilli-cep-api.kemalatmaca215.workers.dev",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt:lang==="tr"?"Şu konu hakkında etkileyici bir metin yaz: "+t:"Write an engaging text about: "+t})
+});
+let data=await response.json();
+if(!response.ok) throw new Error(data.error||"Bağlantı hatası");
+output.textContent=data.answer||data.text||"Yanıt alınamadı.";
+}catch(error){
+output.textContent=lang==="tr"?"Bağlantı hatası: "+error.message:"Connection error: "+error.message;
+}
+}
+
 let t=document.getElementById("topic").value.trim();
 if(!t){alert(lang==="tr"?"Önce bir konu yaz.":"Please enter a topic first.");return;}
 document.getElementById("created").textContent=lang==="tr"?"Konu: "+t+"\n\nGerçek AI özelliği sonraki aşamada eklenecek.":"Topic: "+t+"\n\nReal AI will be added later.";
